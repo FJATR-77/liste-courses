@@ -26,7 +26,7 @@ main{padding:0 16px 40px;max-width:1000px;margin:auto}
 .empty{color:var(--mu);padding:20px 0}.hide{display:none}.add{display:flex;gap:6px;margin-top:8px}.add input{flex:1;min-width:0;border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:8px;padding:8px;font:inherit}.s.x{background:#d93025;border-color:#d93025;color:#000;font-weight:700;margin-left:6px}@media(max-width:600px){.l .s.x{width:44px;height:44px;font-size:26px}}#sr{width:100%;margin-bottom:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:8px;padding:10px;font:inherit}
 .ph{width:36px;height:36px;padding:0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);cursor:pointer;overflow:hidden;flex:none}.ph img{width:100%;height:100%;object-fit:cover;display:block}#vw{position:fixed;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:9}#vw.hide{display:none}#vw img{max-width:100%;max-height:75%}#vw div{display:flex;gap:8px;flex-wrap:wrap}
 </style></head><body>
-<header><h1>Liste de course</h1><button class="b" id="cp">Copier</button><button class="b" id="ap">Envoyer la liste</button><button class="b" id="rs">Vider</button><button class="b" id="ex">Exporter CSV</button><button class="b" id="im">Importer CSV</button><input type="file" id="fi" hidden></header>
+<header><h1>Liste de course</h1><button class="b" id="ap">Envoyer la liste</button><button class="b" id="rs">Vider</button><button class="b" id="ex">Exporter CSV</button><button class="b" id="im">Importer CSV</button><input type="file" id="fi" hidden></header>
 <div class="tabs"><button id="t1" class="on">Produits</button><button id="t2">Ma liste (<span id="n">0</span>)</button></div>
 <main><input id="sr" type="search" placeholder="Rechercher un produit (3 lettres)"><div id="p" class="grid"></div><div id="m" class="hide"></div></main>
 <input type="file" id="pf" accept="image/*" capture="environment" hidden>
@@ -56,8 +56,6 @@ t1.onclick=()=>T(1);t2.onclick=()=>T(2);
 
 rs.onclick=()=>{S={};save();R()};
 
-const texte=()=>C.map(c=>{const l=c.i.filter(i=>S[key(c.n,i)]);return l.length?c.n+"\n"+l.map(i=>"- "+i+" ×"+S[key(c.n,i)].q).join("\n"):""}).filter(Boolean).join("\n\n");
-cp.onclick=async()=>{const t=texte();try{await navigator.clipboard.writeText(t);cp.textContent="Copié";setTimeout(()=>cp.textContent="Copier",1500)}catch(e){}};
 const qc=v=>'"'+String(v).replace(/"/g,'""')+'"';
 function parseCSV(t){t=t.replace(/^\ufeff/,"");const sep=/;/.test(t.split("\n")[0])?";":",";const rows=[];let r=[],f="",qt=false;for(let i=0;i<t.length;i++){const c=t[i];if(qt){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else qt=false}else f+=c}else if(c==='"')qt=true;else if(c===sep){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";rows.push(r);r=[]}else f+=c}if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
 async function folder(){
